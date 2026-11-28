@@ -28,6 +28,7 @@ jobs:
       - name: Install Dependencies
         run: |
           dnf install -y rpmdevtools rpm-sign createrepo_c kernel-devel git
+          dnf downgrade -y libzstd-1.5.7-6.fc45
 
       - name: Import GPG Private Key
         uses: crazy-max/ghaction-import-gpg@v5
