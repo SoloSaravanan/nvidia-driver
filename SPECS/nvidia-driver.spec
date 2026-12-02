@@ -17,7 +17,7 @@
 %endif
 
 Name:                   nvidia-driver
-Version:                620.70.06
+Version:                620.85.02
 Release:                %{main_rel}
 Summary:                NVIDIA binary driver for Linux
 Group:                  System Environment/Graphics
