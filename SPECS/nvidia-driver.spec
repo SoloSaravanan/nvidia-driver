@@ -17,14 +17,14 @@
 %endif
 
 Name:                   nvidia-driver
-Version:                620.85.02
+Version:                621.73.03
 Release:                %{main_rel}
 Summary:                NVIDIA binary driver for Linux
 Group:                  System Environment/Graphics
 License:                LicenseRef-NVIDIA-Driver
 URL:                    http://www.nvidia.com/
-Source0:                https://in.download.nvidia.com/XFree86/Linux-%{_arch}/%{version}/NVIDIA-Linux-%{_arch}-%{version}.run
-Source1:                https://in.download.nvidia.com/XFree86/Linux-%{_arch}/%{version}/NVIDIA-Linux-%{_arch}-%{version}.run.sha256sum
+Source0:                https://developer.nvidia.com/downloads/assets/gameworks/downloads/secure/Vulkan_Beta_Drivers/NVIDIA-Linux-%{_arch}-%{version}.run
+Source1:                NVIDIA-Linux-%{_arch}-%{version}.run.sha256sum
 
 Source2:                nvidia.conf
 Source3:                60-nvidia.conf
@@ -277,8 +277,6 @@ Requires:               nvidia-glx%{?_isa} = %{version}-%{main_rel}
 %description -n nvidia-utils
 NVIDIA Utilities
 
-
-
 %package -n nvidia-libs-32bit
 Summary:                NVIDIA 32-bit shared libraries for compatibility
 Requires:               nvidia-modprobe%{?_isa} = %{version}-%{main_rel}
@@ -409,7 +407,9 @@ chmod 755 %{buildroot}%{_libdir}/nvidia/wine/*.dll \
 mv libnvcuvid.so.%{version} %{buildroot}%{_libdir}/nvidia
 mv libnvidia-opticalflow.so.%{version} %{buildroot}%{_libdir}/nvidia
 mv libnvidia-encode.so.%{version} %{buildroot}%{_libdir}/nvidia
-rm libnvidia-pkcs11.so.%{version} libnvidia-pkcs11-openssl3.so.%{version}
+mv libnvidia-fbc.so.%{version} %{buildroot}%{_libdir}/nvidia
+mv libnvidia-sandboxutils.so.%{version} %{buildroot}%{_libdir}/nvidia
+rm -f libnvidia-pkcs11.so.%{version} libnvidia-pkcs11-openssl3.so.%{version}
 mv %{module_dir}/*.ko* %{buildroot}/lib/modules/%{kernel_rel}.%{_arch}/kernel/drivers/video
 mv nvidia-settings.desktop %{buildroot}%{_datadir}/applications
 mv 32/libEGL_nvidia.so.%{version} %{buildroot}/usr/lib/nvidia/
@@ -424,15 +424,16 @@ mv 32/libnvidia-glsi.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvidia-gpucomp.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvidia-tls.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvidia-allocator.so.%{version} %{buildroot}/usr/lib/nvidia/
-mv 32/libnvidia-egl-gbm.so.1.1.3 %{buildroot}/usr/lib/nvidia/
-mv 32/libnvidia-egl-wayland.so.1.1.20 %{buildroot}/usr/lib/nvidia/
-mv 32/libnvidia-egl-wayland2.so.1.0.2 %{buildroot}/usr/lib/nvidia/
-mv 32/libnvidia-egl-xcb.so.1.0.6 %{buildroot}/usr/lib/nvidia/
-mv 32/libnvidia-egl-xlib.so.1.0.6 %{buildroot}/usr/lib/nvidia/
+mv 32/libnvidia-egl-gbm.so.* %{buildroot}/usr/lib/nvidia/
+mv 32/libnvidia-egl-wayland.so.* %{buildroot}/usr/lib/nvidia/
+mv 32/libnvidia-egl-wayland2.so.* %{buildroot}/usr/lib/nvidia/
+mv 32/libnvidia-egl-xcb.so.* %{buildroot}/usr/lib/nvidia/
+mv 32/libnvidia-egl-xlib.so.* %{buildroot}/usr/lib/nvidia/
 mv 32/libvdpau_nvidia.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvcuvid.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvidia-encode.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvidia-opticalflow.so.%{version} %{buildroot}/usr/lib/nvidia/
+mv 32/libnvidia-fbc.so.%{version} %{buildroot}/usr/lib/nvidia/
 mv 32/libnvidia-ml.so.%{version} %{buildroot}/usr/lib/nvidia/
 echo "/usr/lib/nvidia" > %{buildroot}%{_sysconfdir}/ld.so.conf.d/nvidia-32bit.conf
 
@@ -483,6 +484,8 @@ ln -sr libnvidia-ngx.so.%{version} libnvidia-ngx.so.1
 ln -sr nvidia/libnvcuvid.so.%{version} libnvcuvid.so.1
 ln -sr nvidia/libnvidia-opticalflow.so.%{version} libnvidia-opticalflow.so.1
 ln -sr nvidia/libnvidia-encode.so.%{version} libnvidia-encode.so.1
+ln -sr nvidia/libnvidia-fbc.so.%{version} libnvidia-fbc.so.1
+ln -sr nvidia/libnvidia-sandboxutils.so.%{version} libnvidia-sandboxutils.so.1
 
 cd %{buildroot}/usr/lib
 ln -sr nvidia/libGLX_nvidia.so.%{version} libGLX_nvidia.so.0
@@ -492,6 +495,7 @@ ln -sr nvidia/libGLESv1_CM_nvidia.so.%{version} libGLESv1_CM_nvidia.so.1
 ln -sr nvidia/libcuda.so.%{version} libcuda.so.1
 ln -sr nvidia/libnvcuvid.so.%{version} libnvcuvid.so.1
 ln -sr nvidia/libnvidia-encode.so.%{version} libnvidia-encode.so.1
+ln -sr nvidia/libnvidia-fbc.so.%{version} libnvidia-fbc.so.1
 ln -sr nvidia/libnvidia-opticalflow.so.%{version} libnvidia-opticalflow.so.1
 ln -sr nvidia/libnvidia-allocator.so.%{version} nvidia/libnvidia-allocator.so.1
 ln -sr nvidia/libnvidia-allocator.so.1 gbm/nvidia-drm_gbm.so
@@ -682,8 +686,6 @@ fi
 %files -n nvidia-vdpau
 %{_libdir}/vdpau/*
 
-
-
 %files -n nvidia-powerd
 %{_bindir}/nvidia-powerd
 %{_unitdir}/nvidia-powerd.service
@@ -702,7 +704,6 @@ fi
 %{_datadir}/nvidia/nvidia-application-profiles-%{version}-key-documentation
 %{_mandir}/man1/nvidia-settings.1.gz
 
-
 %files -n nvidia-ngx
 %{_bindir}/nvidia-ngx-updater
 %{_libdir}/nvidia/libnvidia-ngx.so.%{version}
@@ -714,7 +715,6 @@ fi
 %{_libdir}/nvidia/wine/_nvngx.dll
 %{_libdir}/nvidia/wine/nvngx_update.exe
 %{_libdir}/nvidia/wine/ngx-builtins/nvngx_dlssd.dll
-
 
 %files -n nvidia-cfg
 %{_libdir}/nvidia/libnvidia-cfg.so.%{version}
@@ -728,12 +728,14 @@ fi
 %{_libdir}/nvidia/libnvcuvid.so.%{version}
 %{_libdir}/nvidia/libnvidia-encode.so.%{version}
 %{_libdir}/nvidia/libnvidia-opticalflow.so.%{version}
-%{_libdir}/libnvidia-ml.so.1
+%{_libdir}/nvidia/libnvidia-fbc.so.%{version}
+%{_libdir}/libnvidia-fbc.so.1
 %{_libdir}/vdpau/libvdpau_nvidia.so.1
 %{_libdir}/libnvidia-encode.so.1
 %{_libdir}/libnvcuvid.so.1
 %{_libdir}/libnvidia-opticalflow.so.1
-
+%{_libdir}/nvidia/libnvidia-sandboxutils.so.%{version}
+%{_libdir}/libnvidia-sandboxutils.so.1
 
 %files -n nvidia-libs-32bit
 %dir /usr/lib/nvidia
@@ -746,6 +748,7 @@ fi
 /usr/lib/libnvcuvid.so.1
 /usr/lib/libnvidia-encode.so.1
 /usr/lib/libnvidia-opticalflow.so.1
+/usr/lib/libnvidia-fbc.so.1
 /usr/lib/gbm/nvidia-drm_gbm.so
 %config(noreplace) %{_sysconfdir}/ld.so.conf.d/nvidia-32bit.conf
 %{_datadir}/nvidia/vulkan/nvidia_icd_32.json
